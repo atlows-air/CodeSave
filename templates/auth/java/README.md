@@ -14,7 +14,7 @@
 ## 可选接入示例（不在 `files/` 内）
 
 - [不使用数据库的本机演示](examples/in-memory/README.md)：使用内存存储，重启后数据消失。
-- [Spring Boot + MySQL](examples/spring-mvc-mysql/README.md)：需要 Spring Boot 登录注册接口和 MySQL 存储时选择：随核心一起复制 Controller 和 JDBC 存储；MySQL 环境变量片段另供确认，不随源码复制。
+- [Spring Boot + MySQL](examples/spring-boot-mysql/README.md)：需要 Spring Boot 登录注册接口和 MySQL 存储时选择：随核心一起复制 Controller 和 JDBC 存储；MySQL 环境变量片段另供确认，不随源码复制。
 
 源码只维护一份；示例调用同一个 `AuthService`。不按 Java、Spring Boot 或数据库的版本组合重复创建主模板。
 
