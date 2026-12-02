@@ -5,7 +5,7 @@
       "feature": "auth",
       "stack": "java",
       "path": "templates/auth/java",
-      "description": "Java 8+ 登录、注册和会话核心源码；不依赖 Spring 或数据库。已有项目可接自己的存储和接口，内存与 Spring MVC + MySQL 接入仅作示例。"
+      "description": "Java 8+ 登录、注册和会话核心源码；不依赖 Spring 或数据库。已有项目可接自己的存储和接口，内存与 Spring Boot + MySQL 接入仅作示例。"
     }
   ]
 }

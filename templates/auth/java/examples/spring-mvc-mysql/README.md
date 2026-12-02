@@ -1,10 +1,10 @@
-# Spring MVC + MySQL 接入示例
+# Spring Boot + MySQL 接入示例
 
-这组源码给 Java 主模板增加 Controller 和 MySQL 账号、会话存储：`AuthController.java` 与 `MysqlAuthStore.java`。它不是新的索引项，也不是生产认证；仅作本机接入，不放到公网或代理后。
+这组源码给 Java 主模板增加 Controller 和 MySQL 账号、会话存储：`AuthController.java` 与 `MysqlAuthStore.java`。Controller 使用 Spring MVC 的 Servlet API 返回 JSON，不要求页面，也不要求用户在请求里写“Spring MVC”。它不是新的索引项，也不是生产认证；仅作本机接入，不放到公网或代理后。
 
 ## 复制源码
 
-- 明确需要 Spring 登录注册接口和 MySQL 时，把这两个文件与主模板的 4 个 Java 文件一起放在同一个 Spring 扫描包。按需调整新文件的包名，不替换已有认证、路由或启动类。
+- 明确需要 Spring Boot 登录注册接口和 MySQL 时，把这两个文件与主模板的 4 个 Java 文件一起放在同一个 Spring 扫描包。按需调整新文件的包名，不替换已有认证、路由或启动类。
 - 接入示例已验证 Java 17 编译目标、Spring Boot 3 MVC 和 MySQL 8。具体看项目是否已有 Jakarta Servlet、Spring MVC、Jackson、MySQL Connector/J、普通 MySQL `DataSource` 和 Bouncy Castle `bcprov-jdk18on`，不要只比较框架版本号。运行所需的数据源可沿用已有配置或按下节添加，未配置时不代表已接通。缺依赖时不擅自改 POM。
 - 示例仍用原 scrypt 校验和 Cookie 路由，保留既有 MySQL 表和账号。`schema.mysql.sql` 另供维护者审核，只有明确授权后才对选定的开发库执行；不会在启动时建表或自动执行迁移。已有表先检查，不重复建表。
 
