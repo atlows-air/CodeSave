@@ -6,7 +6,7 @@
 
 | 目录 | 放什么 | 应用方式 |
 | --- | --- | --- |
-| `src/main/java/codesave/auth/` | Controller 处理 HTTP 请求，MySQL 存储实现读写账号和会话 | 选此接入后，与主模板 4 个核心文件一起复制到同一包 |
+| `src/` | Controller 处理 HTTP 请求，MySQL 存储实现读写账号和会话 | 选此接入后，与主模板 4 个核心文件按项目现有分层分别复制，补齐新文件的包名和导入 |
 | `config/` | `mysql.datasource.yml`、`mysql.datasource.properties`，只含从环境变量取值的 MySQL 数据源设置 | 按目标格式选一份，先确认目标配置文件再合入 |
 | `database/` | `schema.mysql.sql`，定义用户和会话表 | 先检查已有表，只有明确授权才执行 |
 | `dependencies/` | `pom.dependencies.xml`，列出 Web、JDBC、MySQL 驱动和密码库依赖 | 比对现有 POM，仅在单独同意后补缺，不覆盖完整 POM |
@@ -15,7 +15,7 @@
 
 ## 复制源码
 
-- 明确需要 Spring Boot 登录注册接口和 MySQL 时，把这两个文件与主模板的 4 个 Java 文件一起放在同一个 Spring 扫描包。按需调整新文件的包名，不替换已有认证、路由或启动类。
+- 明确需要 Spring Boot 登录注册接口和 MySQL 时，把这两个文件与主模板的 4 个 Java 文件按项目现有分层分别放置，例如 Controller 进入已被 Spring 扫描的 controller 包，服务进入 service 包，存储进入项目采用的存储包。调整新文件的包名和跨包导入，不替换已有认证、路由或启动类。
 - 接入已验证 Java 17 编译目标、Spring Boot 3 MVC 和 MySQL 8。具体看项目是否已有 Jakarta Servlet、Spring MVC、Jackson、MySQL Connector/J、普通 MySQL `DataSource` 和 Bouncy Castle `bcprov-jdk18on`，不要只比较框架版本号。运行所需的数据源可沿用已有配置或按下节添加，未配置时不代表已接通。缺依赖时不擅自改 POM。
 - 示例仍用原 scrypt 校验和 Cookie 路由，保留既有 MySQL 表和账号。[建表 SQL](database/schema.mysql.sql) 另供维护者审核，只有明确授权后才对选定的开发库执行；不会在启动时建表或自动执行迁移。已有表先检查，不重复建表。
 

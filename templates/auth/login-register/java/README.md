@@ -6,7 +6,7 @@
 
 | 本模板下的目录 | 内容与用途 | 是否复制到项目 |
 | --- | --- | --- |
-| `src/main/java/codesave/auth/` | 4 个共用 Java 文件：登录注册服务、存储接口、异常和密码摘要实现 | 选择本模板后复制；包名按目标项目映射 |
+| `src/` | 4 个共用 Java 文件：登录注册服务、存储接口、异常和密码摘要实现 | 选择本模板后逐文件复制；路径、包名和导入按项目现有结构映射 |
 | `integrations/` | 内存和 Spring Boot + MySQL 两种可选接入，各自的 README 解释适用条件 | 不整目录复制，只取选定接入的源码 |
 | `integrations/in-memory/src/` | `InMemoryAuthStore.java`，在内存中保存账号和会话 | 选内存方案时额外复制，与核心共 5 个 Java 文件 |
 | `integrations/spring-boot-mysql/src/` | `AuthController.java` 和 `MysqlAuthStore.java`，提供 HTTP 接口和 MySQL 存储 | 选此方案时额外复制，与核心共 6 个 Java 文件 |
@@ -17,9 +17,15 @@
 
 主目录及每个接入目录的 `README.md` 都是使用说明，不作为业务源码复制。核心只负责认证逻辑；选定接入的源码补上具体存储或 HTTP 入口，两部分一起使用。
 
+## 文件放在哪里
+
+本仓库的 `src/` 平铺归档源码，`package codesave.auth` 是便于维护测试的原始包名。两者都不要求目标项目沿用。Skill 先查看项目已有的源码根目录、模块和分层，再为每个文件确定实际路径和包名；引用分到其他包的模板类时，补齐新文件的 import。
+
+例如 Controller 可放到 controller 包，AuthService 放到 service 包，AuthStore 与 MySQL 实现可按项目习惯放到不同存储包，异常类和密码工具也可单独放置。可以分多个目录，但源码应处于同一可编译模块或已有依赖可达的模块内。没有明显约定且存在多个候选模块时先询问，不自动创建 Maven 布局或多模块依赖。
+
 ## 接入方法
 
-1. 先检查目标项目是否已有认证。已有实现时不并行添加一套，也不替换原认证。复制 `src/main/java/codesave/auth/` 下的 Java 文件；需要匹配目标包时，只移动并调整新文件的 `package` 声明，不改现有项目配置。
+1. 先检查目标项目是否已有认证。已有实现时不并行添加一套，也不替换原认证。复制 `src/` 下的 Java 文件；模板源码平铺在 `src/`，逐文件采用目标项目的目录和包名，并补齐新文件之间的跨包导入，不改变业务逻辑和现有项目配置。
 2. 使用项目已有的用户和会话存储实现 `AuthStore`，再创建 `AuthService`。只有已经有可用存储时，核心才能持久保存用户；复制源码不会自动创建数据库表，也不会自动添加 HTTP 接口。要接到现有 Controller 或业务入口，先确认接线范围。
 3. 新的独立用户存储可选 `new AuthService(store, new Pbkdf2PasswordHasher())`（JDK 的 PBKDF2-HMAC-SHA256）。如复用现有用户，必须沿用实际的密码校验策略、既有表和授权规则；示例不自动转换已有哈希，也不支持任意密码记录格式。接口需要存储账户标识、16 字节盐和 32 字节摘要，不匹配时先检查适配方案。
 4. 在目标项目用原有构建和测试验证。按实际 API、依赖和运行场景判断兼容性，不要求 Spring Boot 版本号与示例相同。不修改已有 POM、组件扫描或安全策略，不自动建表或迁移。默认不改应用配置；选择 MySQL 接入且明确同意后，才可在指定配置文件合入 MySQL 专用片段。
@@ -43,7 +49,7 @@
 ```powershell
 $classes = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $classes | Out-Null
-$sources = Get-ChildItem -Path 'src/main/java/codesave/auth/*.java' | Select-Object -ExpandProperty FullName
-javac -encoding UTF-8 -d $classes @sources integrations/in-memory/src/main/java/codesave/auth/InMemoryAuthStore.java tests/PortableSmoke.java
+$sources = Get-ChildItem -Path 'src/*.java' | Select-Object -ExpandProperty FullName
+javac -encoding UTF-8 -d $classes @sources integrations/in-memory/src/InMemoryAuthStore.java tests/PortableSmoke.java
 java -cp $classes codesave.auth.PortableSmoke
 ```
