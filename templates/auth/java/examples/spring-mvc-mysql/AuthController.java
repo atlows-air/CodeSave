@@ -2,6 +2,7 @@ package codesave.auth;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServletRequest;
+import org.bouncycastle.crypto.generators.SCrypt;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
@@ -14,7 +15,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.sql.SQLException;
+import javax.sql.DataSource;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -26,15 +28,15 @@ public final class AuthController {
     public static final String BASE_PATH = "/api/codesave/auth";
     private static final String COOKIE = "codesave_auth_v1";
     private static final Set<String> LOOPBACK = Set.of("127.0.0.1", "::1", "0:0:0:0:0:0:0:1");
-    private final AuthStore auth;
+    private final AuthService auth;
 
-    public AuthController(AuthStore auth) {
-        this.auth = auth;
+    public AuthController(DataSource dataSource) {
+        this.auth = new AuthService(new MysqlAuthStore(dataSource),
+                (password, salt) -> SCrypt.generate(password.getBytes(StandardCharsets.UTF_8), salt, 1 << 15, 8, 3, 32));
     }
 
     @PostMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<String, String>> register(HttpServletRequest request, @RequestBody JsonNode body)
-            throws SQLException {
+    public ResponseEntity<Map<String, String>> register(HttpServletRequest request, @RequestBody JsonNode body) {
         requireLocal(request, true);
         String username = auth.register(text(body, "username"), text(body, "password"));
         return response(201).body(Map.of("username", username));
@@ -42,7 +44,7 @@ public final class AuthController {
 
     @PostMapping(path = "/login", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, String>> login(HttpServletRequest request, @RequestBody JsonNode body,
-            @CookieValue(name = COOKIE, required = false) String previousToken) throws SQLException {
+            @CookieValue(name = COOKIE, required = false) String previousToken) {
         requireLocal(request, true);
         var session = auth.login(text(body, "username"), text(body, "password"), previousToken);
         return response(200).header(HttpHeaders.SET_COOKIE,
@@ -51,7 +53,7 @@ public final class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<Map<String, String>> currentUser(HttpServletRequest request,
-            @CookieValue(name = COOKIE, required = false) String token) throws SQLException {
+            @CookieValue(name = COOKIE, required = false) String token) {
         requireLocal(request, false);
         String username = auth.getCurrentUser(token).orElseThrow(() -> new AuthException(401, "请先登录。"));
         return response(200).body(Map.of("username", username));
@@ -59,7 +61,7 @@ public final class AuthController {
 
     @PostMapping(path = "/logout", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, Boolean>> logout(HttpServletRequest request,
-            @CookieValue(name = COOKIE, required = false) String token) throws SQLException {
+            @CookieValue(name = COOKIE, required = false) String token) {
         requireLocal(request, true);
         auth.logout(token);
         return response(200).header(HttpHeaders.SET_COOKIE, cookie(request, "", 0)).body(Map.of("ok", true));
@@ -70,7 +72,7 @@ public final class AuthController {
         return response(exception.status()).body(Map.of("error", exception.getMessage()));
     }
 
-    @ExceptionHandler(SQLException.class)
+    @ExceptionHandler(AuthStore.AccessException.class)
     public ResponseEntity<Map<String, String>> databaseUnavailable() {
         return response(503).body(Map.of("error", "认证数据暂不可用，请检查 MySQL 数据源和表结构。"));
     }
