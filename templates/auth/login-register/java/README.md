@@ -42,6 +42,8 @@
 
 不提供页面、角色权限、密码重置或生产认证。缺少的组合（如内存 + HTTP）要另行接线，不能当作现成模板。每种接入只复制它的 `src/`；配置、SQL 和依赖片段在对应接入目录中单独审核。
 
+如需配套页面，可另外选择 [HTML/CSS/JavaScript 静态登录注册模板](../../../frontend/login-register/html-css-js/README.md)。它的同源接口模式可对接本模板的 Spring Boot + MySQL 接口，不会随 Java 源码默认复制。
+
 ## 维护者验证
 
 在本模板目录用实际 JDK 8 执行以下命令（PowerShell）。测试文件不会随模板复制。

@@ -7,6 +7,13 @@
       "stack": "java",
       "path": "templates/auth/login-register/java",
       "description": "Java 8+ 登录注册、退出与会话。可接已有存储，也可选择内存或 Spring Boot + MySQL；不包含页面或权限管理。"
+    },
+    {
+      "domain": "frontend",
+      "feature": "login-register",
+      "stack": "html-css-js",
+      "path": "templates/frontend/login-register/html-css-js",
+      "description": "响应式静态登录注册页面，原生 HTML/CSS/JavaScript，无构建依赖；支持页面内存演示或同源后端接口，包含表单校验、会话状态和退出。"
     }
   ]
 }
