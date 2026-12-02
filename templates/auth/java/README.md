@@ -7,14 +7,14 @@
 1. 先检查目标项目是否已有认证。已有实现时不并行添加一套，也不替换原认证。复制 `files/src/main/java/codesave/auth/` 下的 Java 文件；需要匹配目标包时，只移动并调整新文件的 `package` 声明，不改现有项目配置。
 2. 使用项目已有的用户和会话存储实现 `AuthStore`，再创建 `AuthService`。只有已经有可用存储时，核心才能持久保存用户；复制源码不会自动创建数据库表，也不会自动添加 HTTP 接口。要接到现有 Controller 或业务入口，先确认接线范围。
 3. 新的独立用户存储可选 `new AuthService(store, new Pbkdf2PasswordHasher())`（JDK 的 PBKDF2-HMAC-SHA256）。如复用现有用户，必须沿用实际的密码校验策略、既有表和授权规则；示例不自动转换已有哈希，也不支持任意密码记录格式。接口需要存储账户标识、16 字节盐和 32 字节摘要，不匹配时先检查适配方案。
-4. 在目标项目用原有构建和测试验证。按实际 API、依赖和运行场景判断兼容性，不要求 Spring Boot 版本号与示例相同。不修改已有 POM、应用配置、组件扫描、安全策略，也不执行建表或迁移。
+4. 在目标项目用原有构建和测试验证。按实际 API、依赖和运行场景判断兼容性，不要求 Spring Boot 版本号与示例相同。不修改已有 POM、组件扫描或安全策略，不自动建表或迁移。默认不改应用配置；选择 MySQL 接入且明确同意后，才可在指定配置文件合入 MySQL 专用片段。
 
 用户名为 3–24 位字母、数字或下划线，忽略大小写；注册密码为 15–128 字符；注册后需要手动登录，会话默认 8 小时，退出后立即失效。服务返回会话令牌，存储只接收令牌的哈希；调用方不应记录密码或令牌。
 
 ## 可选接入示例（不在 `files/` 内）
 
 - [不使用数据库的本机演示](examples/in-memory/README.md)：使用内存存储，重启后数据消失。
-- [Spring MVC + MySQL](examples/spring-mvc-mysql/README.md)：复用现有 MySQL 表和 scrypt 数据，仅这个示例需要相应的运行环境。
+- [Spring MVC + MySQL](examples/spring-mvc-mysql/README.md)：需要 Spring 登录注册接口和 MySQL 存储时选择：随核心一起复制 Controller 和 JDBC 存储；MySQL 环境变量片段另供确认，不随源码复制。
 
 源码只维护一份；示例调用同一个 `AuthService`。不按 Java、Spring Boot 或数据库的版本组合重复创建主模板。
 

@@ -1,9 +1,19 @@
 # Spring MVC + MySQL 接入示例
 
-这只是给主模板增加 HTTP 入口和 MySQL 存储的**本机示例**，不是新的模板索引项，也不是生产认证。不要部署到公网或代理、转发入口后。主模板没有这两项依赖。
+这组源码给 Java 主模板增加 Controller 和 MySQL 账号、会话存储：`AuthController.java` 与 `MysqlAuthStore.java`。它不是新的索引项，也不是生产认证；仅作本机接入，不放到公网或代理后。
 
-- 示例验证过 Java 17 编译目标、Spring Boot 3 MVC 和 MySQL 8。仅示例的 HTTP 类使用 Jakarta Servlet。判断其他 Spring 环境能否使用时看项目已有的 Web API，不要只比较版本号。示例需要现成的 Spring MVC、Jackson、MySQL Connector/J、可注入的普通 MySQL `DataSource` 和 Bouncy Castle `bcprov-jdk18on`；不擅自安装依赖或改配置。
-- 明确需要这个接入时，把示例中的两个 `.java` 文件放进主模板所在的 Spring 扫描包，只按需映射新文件的包名，不改原有配置、认证或启动类。示例复用原 MySQL 表、scrypt 参数和 Cookie 路由，不把已有用户切换到主模板提供的 PBKDF2 实现。
-- 已有 `codesave_auth_user` 和 `codesave_auth_session` 时先核对结构和用途，不重复建表。`schema.mysql.sql` 仅供人工审核；没有明确授权不得在目标库执行，应用启动也不会应用它。过期会话会失效；本机库清理过期数据由维护者负责。
+## 复制源码
 
-接口路径为项目 Servlet context 下的 `/api/codesave/auth`：`POST /register`、`POST /login`、`GET /me`、`POST /logout`。登录发放 HttpOnly Cookie；注册不自动登录。注册、登录发送 `username` 和 `password` JSON 字段，退出可发送 `{}`。不改变目标项目其他接口的认证方式。
+- 明确需要 Spring 登录注册接口和 MySQL 时，把这两个文件与主模板的 4 个 Java 文件一起放在同一个 Spring 扫描包。按需调整新文件的包名，不替换已有认证、路由或启动类。
+- 接入示例已验证 Java 17 编译目标、Spring Boot 3 MVC 和 MySQL 8。具体看项目是否已有 Jakarta Servlet、Spring MVC、Jackson、MySQL Connector/J、普通 MySQL `DataSource` 和 Bouncy Castle `bcprov-jdk18on`，不要只比较框架版本号。运行所需的数据源可沿用已有配置或按下节添加，未配置时不代表已接通。缺依赖时不擅自改 POM。
+- 示例仍用原 scrypt 校验和 Cookie 路由，保留既有 MySQL 表和账号。`schema.mysql.sql` 另供维护者审核，只有明确授权后才对选定的开发库执行；不会在启动时建表或自动执行迁移。已有表先检查，不重复建表。
+
+接口前缀为 `/api/codesave/auth`（相对项目 Servlet context）：`POST /register`、`POST /login`、`GET /me`、`POST /logout`。注册、登录发送 `username` 和 `password` JSON 字段；退出可发送 `{}`。注册不自动登录，登录发放 HttpOnly Cookie。
+
+## 配置 MySQL（先问，再写）
+
+若目标项目已正确连接所需的 MySQL，优先沿用。如果需要添加配置，先问用户是否允许把 MySQL 片段合入，以及合入哪个文件：`dev`（`application-dev.*`）、`local`（`application-local.*`）或主配置 `main`（不带 profile 的 `application.*`）。在用户明确同意且指定文件前，不改配置；拒绝时只提供片段和手动步骤。
+
+- 按目标文件格式采用 `mysql.datasource.yml`（适用于 `.yml` / `.yaml`）或 `mysql.datasource.properties`。片段只包含 MySQL 数据源的 URL、用户名、密码，分别读取 `CODESAVE_MYSQL_URL`、`CODESAVE_MYSQL_USERNAME`、`CODESAVE_MYSQL_PASSWORD`，没有默认值。运行时由用户提供环境变量，URL 应为 `jdbc:mysql://...`；不要把真实凭据写进源码、配置或日志。
+- YAML 只合并到已有的 `spring` / `datasource` 节点，不新建重复节点；properties 只追加尚未定义的键。相同值跳过，已有不同值或数据源归属不清时停止并报告，不覆盖、不顺带改其他配置。已有多数据源、多个同名候选或多文档 YAML 无法确定位置时先问。目标文件不存在时，另行确认是否创建，不擅自新建或切换激活 profile。
+- 配置合入不是建表授权。只有用户另外明确要求时才处理数据库，且不写入真实测试账号。

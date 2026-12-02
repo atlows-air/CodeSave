@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: ${CODESAVE_MYSQL_URL}
+    username: ${CODESAVE_MYSQL_USERNAME}
+    password: ${CODESAVE_MYSQL_PASSWORD}
