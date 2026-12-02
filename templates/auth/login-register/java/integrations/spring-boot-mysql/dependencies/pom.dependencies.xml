@@ -1,0 +1,9 @@
+<!-- Reference fragment for an existing Spring Boot Maven project, not a standalone pom.xml.
+     First three versions follow the host Spring Boot dependency management.
+     The explicit scrypt dependency version matches the verified integration. -->
+<dependencies>
+  <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
+  <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
+  <dependency><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId><scope>runtime</scope></dependency>
+  <dependency><groupId>org.bouncycastle</groupId><artifactId>bcprov-jdk18on</artifactId><version>1.87</version></dependency>
+</dependencies>

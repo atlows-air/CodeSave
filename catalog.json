@@ -1,11 +1,12 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "templates": [
     {
-      "feature": "auth",
+      "domain": "auth",
+      "feature": "login-register",
       "stack": "java",
-      "path": "templates/auth/java",
-      "description": "Java 8+ 登录、注册和会话核心源码；不依赖 Spring 或数据库。已有项目可接自己的存储和接口，内存与 Spring Boot + MySQL 接入仅作示例。"
+      "path": "templates/auth/login-register/java",
+      "description": "Java 8+ 登录注册、退出与会话。可接已有存储，也可选择内存或 Spring Boot + MySQL；不包含页面或权限管理。"
     }
   ]
 }
