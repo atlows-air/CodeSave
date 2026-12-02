@@ -2,6 +2,17 @@
 
 `src/` 内这组源码给 Java 主模板增加 Controller 和 MySQL 账号、会话存储：`AuthController.java` 与 `MysqlAuthStore.java`。Controller 使用 Spring MVC 的 Servlet API 返回 JSON，不要求页面，也不要求用户在请求里写“Spring MVC”。它不是新的索引项，也不是生产认证；仅作本机接入，不放到公网或代理后。
 
+## 本目录各文件夹的职责
+
+| 目录 | 放什么 | 应用方式 |
+| --- | --- | --- |
+| `src/main/java/codesave/auth/` | Controller 处理 HTTP 请求，MySQL 存储实现读写账号和会话 | 选此接入后，与主模板 4 个核心文件一起复制到同一包 |
+| `config/` | `mysql.datasource.yml`、`mysql.datasource.properties`，只含从环境变量取值的 MySQL 数据源设置 | 按目标格式选一份，先确认目标配置文件再合入 |
+| `database/` | `schema.mysql.sql`，定义用户和会话表 | 先检查已有表，只有明确授权才执行 |
+| `dependencies/` | `pom.dependencies.xml`，列出 Web、JDBC、MySQL 驱动和密码库依赖 | 比对现有 POM，仅在单独同意后补缺，不覆盖完整 POM |
+
+源码复制不会自动应用其他三个资源目录。下面分别说明复制、配置、依赖和验证步骤。
+
 ## 复制源码
 
 - 明确需要 Spring Boot 登录注册接口和 MySQL 时，把这两个文件与主模板的 4 个 Java 文件一起放在同一个 Spring 扫描包。按需调整新文件的包名，不替换已有认证、路由或启动类。

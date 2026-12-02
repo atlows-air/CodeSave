@@ -2,6 +2,21 @@
 
 一份 Java 8+ 源码，负责注册、校验密码、查询当前会话和退出。`src/` 只使用 JDK API：**不依赖 Maven、Spring Boot、MySQL 或其他第三方库**。这是给现有项目复用的本机开发起点，不是独立应用，也不是可直接上线的认证方案。
 
+## 目录职责与复制范围
+
+| 本模板下的目录 | 内容与用途 | 是否复制到项目 |
+| --- | --- | --- |
+| `src/main/java/codesave/auth/` | 4 个共用 Java 文件：登录注册服务、存储接口、异常和密码摘要实现 | 选择本模板后复制；包名按目标项目映射 |
+| `integrations/` | 内存和 Spring Boot + MySQL 两种可选接入，各自的 README 解释适用条件 | 不整目录复制，只取选定接入的源码 |
+| `integrations/in-memory/src/` | `InMemoryAuthStore.java`，在内存中保存账号和会话 | 选内存方案时额外复制，与核心共 5 个 Java 文件 |
+| `integrations/spring-boot-mysql/src/` | `AuthController.java` 和 `MysqlAuthStore.java`，提供 HTTP 接口和 MySQL 存储 | 选此方案时额外复制，与核心共 6 个 Java 文件 |
+| `integrations/spring-boot-mysql/config/` | YAML 与 properties 两种 MySQL 环境变量片段 | 不随源码复制；先问用户合入 dev、local、主配置还是不写入 |
+| `integrations/spring-boot-mysql/database/` | 用户和会话表的建表 SQL | 人工审核，执行另需明确授权 |
+| `integrations/spring-boot-mysql/dependencies/` | Maven 依赖片段，供检查项目缺少哪些依赖 | 不覆盖 POM，补依赖另行确认 |
+| `tests/` | `PortableSmoke.java`，验证注册、密码校验、会话、退出和过期行为 | 不随模板复制，维护者按下文运行 |
+
+主目录及每个接入目录的 `README.md` 都是使用说明，不作为业务源码复制。核心只负责认证逻辑；选定接入的源码补上具体存储或 HTTP 入口，两部分一起使用。
+
 ## 接入方法
 
 1. 先检查目标项目是否已有认证。已有实现时不并行添加一套，也不替换原认证。复制 `src/main/java/codesave/auth/` 下的 Java 文件；需要匹配目标包时，只移动并调整新文件的 `package` 声明，不改现有项目配置。

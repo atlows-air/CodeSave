@@ -17,6 +17,43 @@
 
 ## 怎样登记和使用模板
 
+### 目录分别负责什么
+
+下面以现有的登录注册模板为例。`auth` 是领域，`login-register` 是具体功能，`java` 是技术栈；同领域的权限管理等独立功能以后放在自己的功能目录下。
+
+```text
+templates/auth/login-register/java/
+├── README.md                 # 模板能力、可选方案、接入和验证说明
+├── src/                      # 各种接入方式共用的 Java 核心源码
+├── integrations/             # 根据用户选择添加的接入代码和资源
+│   ├── in-memory/            # 内存存储：重启后账号和会话清空
+│   │   ├── README.md         # 内存方案的用途和调用方法
+│   │   └── src/              # 内存存储实现
+│   └── spring-boot-mysql/    # Spring Boot 接口与 MySQL 持久化
+│       ├── README.md         # 接口、依赖、配置和接入步骤
+│       ├── src/              # Controller 与 MySQL 存储实现
+│       ├── config/           # 只引用环境变量的 MySQL 配置片段
+│       ├── database/         # MySQL 建表 SQL
+│       └── dependencies/     # Maven 依赖片段
+└── tests/                    # 验证模板行为的测试源码
+```
+
+| 目录或文件 | 负责什么 | Skill 如何使用 |
+| --- | --- | --- |
+| 根目录 `catalog.json` | 登记实际可用的领域、功能、技术栈和模板路径 | 先查询索引，再读取对应模板说明 |
+| 模板 `README.md` | 解释提供什么、缺少什么、有哪些方案和使用步骤 | 选择方案前读取并向用户说明 |
+| 模板 `src/` | 共用的功能源码 | 确认需要后复制，保留 `src/` 路径布局 |
+| `integrations/` | 某个功能的不同接入方式 | 展示选择，只取选定方案；与仓库顶层的外部服务领域 `templates/integrations/` 含义不同 |
+| 接入目录 `src/` | 该方案额外需要的接口或存储实现 | 与共用源码一起预检并复制 |
+| 接入目录 `config/` | 可合入现有应用配置的片段 | 用户选定目标配置后再合入，不随源码直接复制 |
+| 接入目录 `database/` | 该方案所需的表结构 SQL | 供审核，获得数据库操作授权后才执行 |
+| 接入目录 `dependencies/` | Maven 等依赖清单或片段 | 核对项目已有依赖，单独获准后补缺，不覆盖整个构建文件 |
+| 模板 `tests/` | 检查模板功能是否仍正常 | 维护和验证时运行，不作为业务源码复制 |
+
+`src/` 中的核心与选定接入的 `src/` 各有职责：例如选择 MySQL 后，共用核心处理登录规则，接入源码提供 HTTP Controller 和数据库读写。配置、SQL 和依赖分别审核，不混在复制的源码中。
+
+### 登记规则与接入约定
+
 - 模板位置为 `templates/<domain>/<feature>/<stack>/`。索引 v2 以 `(domain, feature, stack)` 唯一定位，`path` 为对应仓库相对目录。旧 `auth/java` 入口已迁移；不保留重复源码。不为兼容的 JDK 或框架版本重复建模板。
 - 每个模板的 `README.md` 说明用途、非目标、方案、前置条件、使用和验证步骤。`src/` 是共用源码，路径保留目标工程布局（例如 `src/main/java/…`）。`tests/` 只供维护者验证。
 - 可选实现放 `integrations/<接入方式>/`：该目录自带 `README.md` 和 `src/`。需要时才建 `config/`（环境变量配置）、`database/`（手动 SQL）或 `dependencies/`（依赖说明或构建片段），不建空目录。它们不混入源码，不是待覆盖的应用配置或完整 POM。
