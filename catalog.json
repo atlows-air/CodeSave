@@ -1,4 +1,11 @@
 {
   "schema_version": 1,
-  "templates": []
+  "templates": [
+    {
+      "feature": "auth",
+      "stack": "java-spring-boot",
+      "path": "templates/auth/java-spring-boot",
+      "description": "Java 17+ / Maven / Spring Boot 3 MVC + MySQL 8 的本机登录、注册和会话 Java 源码；复用目标项目数据源，不修改配置文件。"
+    }
+  ]
 }
